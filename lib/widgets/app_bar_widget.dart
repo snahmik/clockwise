@@ -3,10 +3,16 @@ import 'package:get/get.dart';
 
 class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final String backTargetRoute;
   final ColorScheme colorScheme;
+  final Widget? trialingWidget;
 
   const AppBarWidget(
-      {super.key, required this.title, required this.colorScheme});
+      {super.key,
+      required this.title,
+      required this.colorScheme,
+      required this.backTargetRoute,
+      this.trialingWidget});
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -16,7 +22,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
     return AppBar(
       leading: IconButton(
         onPressed: () {
-          Get.back();
+          Get.offNamedUntil(backTargetRoute, (route) => false);
         },
         icon: Icon(
           Icons.arrow_back,
@@ -28,6 +34,7 @@ class AppBarWidget extends StatelessWidget implements PreferredSizeWidget {
         style: TextStyle(color: colorScheme.onPrimary),
       ),
       backgroundColor: colorScheme.primary,
+      actions: [trialingWidget ?? const SizedBox.shrink()],
     );
   }
 }

@@ -22,7 +22,10 @@ class TaskListPage extends GetView<TaskListController> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBarWidget(title: "Your Tasks", colorScheme: colorScheme),
+      appBar: AppBarWidget(
+          title: "Your Tasks",
+          colorScheme: colorScheme,
+          backTargetRoute: AppRoutes.home),
       body: LayoutBuilder(
         builder: (context, constraints) {
           return Obx(() {
@@ -94,6 +97,7 @@ class TaskListPage extends GetView<TaskListController> {
                                   backgroundColor: colorScheme.secondary,
                                   headerBuilder: (context, isExpanded) {
                                     return ListTile(
+                                      dense: true,
                                       title: Row(
                                         children: [
                                           if (taskAccordion.category
@@ -135,71 +139,84 @@ class TaskListPage extends GetView<TaskListController> {
                                           )),
                                         ],
                                       ),
-                                      trailing: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.start,
-                                        children: [
-                                          SizedBox(
-                                            width: 32,
-                                            child: IconButton(
-                                              onPressed: () {
-                                                showCategoryDialog(
-                                                    context, constraints,
-                                                    defaultCategory:
-                                                        taskAccordion.category);
-                                              },
-                                              icon: const Icon(Icons.edit),
-                                              constraints:
-                                                  const BoxConstraints(),
-                                              iconSize: 16,
-                                              style: IconButton.styleFrom(
-                                                foregroundColor:
-                                                    colorScheme.onSecondary,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: 32,
-                                            child: IconButton(
-                                              onPressed: () {
-                                                Get.toNamed(AppRoutes.addTask,
-                                                    arguments: {
-                                                      "category": taskAccordion
-                                                          .category,
-                                                    });
-                                              },
-                                              icon: const Icon(Icons.add),
-                                              iconSize: 16,
-                                              constraints:
-                                                  const BoxConstraints(),
-                                              style: IconButton.styleFrom(
-                                                foregroundColor:
-                                                    colorScheme.onSecondary,
-                                              ),
-                                            ),
-                                          ),
-                                          SizedBox(
-                                            width: 32,
-                                            child: IconButton(
-                                              onPressed: () async {
-                                                await showDeleteConfirmationDialog(
-                                                    context,
-                                                    constraints,
-                                                    taskAccordion.category);
-                                              },
-                                              icon: const Icon(Icons.delete),
-                                              constraints:
-                                                  const BoxConstraints(),
-                                              iconSize: 16,
-                                              style: IconButton.styleFrom(
-                                                foregroundColor:
-                                                    colorScheme.onSecondary,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
+                                      trailing: taskAccordion
+                                                  .category.categoryId !=
+                                              0
+                                          ? Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.start,
+                                              children: [
+                                                SizedBox(
+                                                  width: 32,
+                                                  child: IconButton(
+                                                    onPressed: () {
+                                                      showCategoryDialog(
+                                                          context, constraints,
+                                                          defaultCategory:
+                                                              taskAccordion
+                                                                  .category);
+                                                    },
+                                                    icon:
+                                                        const Icon(Icons.edit),
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                    iconSize: 16,
+                                                    style: IconButton.styleFrom(
+                                                      foregroundColor:
+                                                          colorScheme
+                                                              .onSecondary,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: 32,
+                                                  child: IconButton(
+                                                    onPressed: () {
+                                                      Get.toNamed(
+                                                          AppRoutes.addTask,
+                                                          arguments: {
+                                                            "category":
+                                                                taskAccordion
+                                                                    .category,
+                                                          });
+                                                    },
+                                                    icon: const Icon(Icons.add),
+                                                    iconSize: 16,
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                    style: IconButton.styleFrom(
+                                                      foregroundColor:
+                                                          colorScheme
+                                                              .onSecondary,
+                                                    ),
+                                                  ),
+                                                ),
+                                                SizedBox(
+                                                  width: 32,
+                                                  child: IconButton(
+                                                    onPressed: () async {
+                                                      await showDeleteConfirmationDialog(
+                                                          context,
+                                                          constraints,
+                                                          taskAccordion
+                                                              .category);
+                                                    },
+                                                    icon: const Icon(
+                                                        Icons.delete),
+                                                    constraints:
+                                                        const BoxConstraints(),
+                                                    iconSize: 16,
+                                                    style: IconButton.styleFrom(
+                                                      foregroundColor:
+                                                          colorScheme
+                                                              .onSecondary,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            )
+                                          : null,
                                     );
                                   },
                                   body: Column(
@@ -366,7 +383,11 @@ class TaskListPage extends GetView<TaskListController> {
         },
         actionText: defaultCategory != null ? "Edit Category" : "Add Category",
       ),
-    );
+    ).then((value) {
+      controller.categoryNameController.value.clear();
+      controller.selectedColorIndex.value = -1;
+      controller.selectedColor = "";
+    });
   }
 
   Widget buildColorPicker() {
@@ -629,26 +650,37 @@ class TaskListPage extends GetView<TaskListController> {
                                   minDate: DateTime.now(),
                                   maxDate: DateTime.now()
                                       .add(const Duration(days: 365 * 20)),
-                                  helpText: "Select Due Date"),
+                                  labelText: "Select Due Date",
+                                  leadingText: "Tasks Dues On: "),
                               const SizedBox(height: 20),
-                              ReminderPickerWidget(
-                                  onReminderFrequencySelected:
-                                      (date, frequency) {
-                                    controller.editTaskReminderDateAndFrequency(
-                                        controller
-                                            .currentTaskShownInModal.value,
-                                        date,
-                                        frequency ?? 0);
-                                  },
-                                  defaultSelectedDate: controller
-                                      .currentTaskShownInModal.value.reminderStartDate,
-                                  defaultSelectedReminderFrequency: controller
-                                      .currentTaskShownInModal.value
-                                      .reminderFrequency,
-                                  minDate: DateTime.now(),
-                                  maxDate: controller
-                                      .currentTaskShownInModal.value.dueDate),
-                              const SizedBox(height: 20),
+                              if (controller
+                                      .currentTaskShownInModal.value.dueDate !=
+                                  null) ...[
+                                ReminderPickerWidget(
+                                    onReminderFrequencySelected:
+                                        (date, frequency) {
+                                      controller
+                                          .editTaskReminderDateAndFrequency(
+                                              controller.currentTaskShownInModal
+                                                  .value,
+                                              date,
+                                              controller.currentTaskShownInModal
+                                                  .value.dueDate,
+                                              frequency ?? 0);
+                                    },
+                                    defaultSelectedDate: controller
+                                        .currentTaskShownInModal
+                                        .value
+                                        .reminderStartDate,
+                                    defaultSelectedReminderFrequency: controller
+                                        .currentTaskShownInModal
+                                        .value
+                                        .reminderFrequency,
+                                    minDate: DateTime.now(),
+                                    maxDate: controller
+                                        .currentTaskShownInModal.value.dueDate),
+                                const SizedBox(height: 20),
+                              ],
                               IntrinsicHeight(
                                 child: Container(
                                   clipBehavior: Clip.hardEdge,
@@ -981,6 +1013,7 @@ class TaskListPage extends GetView<TaskListController> {
 
     switch (task) {
       case Task _:
+        controller.taskNameController.value.text = task.taskName;
         typeTitle = "Task";
         textController = controller.taskNameController;
         onActionPressed = () {
@@ -988,6 +1021,7 @@ class TaskListPage extends GetView<TaskListController> {
         };
         break;
       case Subtask _:
+        controller.subtaskNameController.value.text = task.subtaskName;
         typeTitle = "Subtask";
         textController = controller.subtaskNameController;
         onActionPressed = () {

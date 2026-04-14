@@ -167,8 +167,7 @@ class TaskApi {
       return ApiResponse.fromJson(jsonDecode(jsonResponse),
           fromJson: (json) => List<Category>.from(
               json['categories'].map((item) => Category.fromJson(item))));
-    } catch (e,stackTrace) {
-      print("stackTrace: $stackTrace");
+    } catch (e) {
       jsonResponse = ApiResponseJson.dataSessionResponseHandler(
         success: false,
         message: ["Unexpected error: $e"]

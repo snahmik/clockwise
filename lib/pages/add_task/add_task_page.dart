@@ -1,4 +1,5 @@
 import 'package:computing_project/pages/add_task/add_task_controller.dart';
+import 'package:computing_project/navigation/app_routes.dart';
 import 'package:computing_project/widgets/app_bar_widget.dart';
 import 'package:computing_project/widgets/datetime_picker_widget.dart';
 import 'package:computing_project/widgets/category_selection_widget.dart';
@@ -23,7 +24,10 @@ class AddTaskPage extends GetView<AddTaskController> {
     }
 
     return Scaffold(
-      appBar: AppBarWidget(title: "Add Task", colorScheme: colorScheme),
+      appBar: AppBarWidget(
+          title: "Add Task",
+          colorScheme: colorScheme,
+          backTargetRoute: AppRoutes.taskList),
       body: SafeArea(
         child: LayoutBuilder(builder: (context, constraints) {
           return Obx(() {
@@ -83,7 +87,8 @@ class AddTaskPage extends GetView<AddTaskController> {
                           controller.onDateSelected(date);
                         },
                         selectedDate: controller.taskDueDate.value,
-                        helpText: "Select Task Due Date"),
+                        labelText: "Select Task Due Date",
+                        leadingText: "Task Dues On: "),
                     const SizedBox(height: 40),
                     ButtonWidget(
                         colorScheme: colorScheme,

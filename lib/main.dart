@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/scheduler.dart';
 import 'package:get/get.dart';
-
+import 'package:timezone/standalone.dart';
 import 'navigation/app_routes.dart';
-
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 
 Future<void> main() async {
   await Supabase.initialize(
@@ -26,18 +25,13 @@ class MainApp extends StatefulWidget {
 class _MainAppState extends State<MainApp> {
   final supabase = Supabase.instance.client;
 
-  final List<String> noFooterRoutes = [
-    AppRoutes.registration,
-    AppRoutes.splash,
-    AppRoutes.studyMethod,
-    AppRoutes.taskList,
-    AppRoutes.home
-  ];
+  @override
+  void initState() {
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
-    String currentRoute;
-
     return GetMaterialApp(
       theme: ThemeData(
         colorScheme: const ColorScheme(
@@ -68,15 +62,6 @@ class _MainAppState extends State<MainApp> {
       initialRoute: AppRoutes.splash,
       getPages: AppRoutes.pages,
       navigatorKey: Get.key,
-      navigatorObservers: [
-        GetObserver((routing) => {
-              SchedulerBinding.instance.addPostFrameCallback((_) {
-                setState(() {
-                  currentRoute = Get.currentRoute;
-                });
-              })
-            })
-      ],
       builder: (context, child) {
         return Scaffold(
           body: child ?? const SizedBox.shrink(),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../navigation/app_routes.dart';
 import '../../api/authentication_api.dart';
-import '../../widgets/error_snackbar_widget.dart';
+import '../../utils/snackbar_handler.dart';
 
 enum UserRegistrationState { login, signUp, providingDetails }
 
@@ -45,7 +46,7 @@ class RegistrationController extends GetxController {
     errorMessages.addAll(checkEmailAndPasswordFields());
 
     if (errorMessages.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
         title: "Login Failed",
         messages: errorMessages,
       );
@@ -57,7 +58,7 @@ class RegistrationController extends GetxController {
         password: passwordController.value.text);
 
     if (!response.success) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
         title: "Login Failed",
         messages: response.message,
       );
@@ -81,7 +82,7 @@ class RegistrationController extends GetxController {
     }
 
     if (errorMessages.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
         title: "Sign Up Failed",
         messages: errorMessages,
       );
@@ -93,7 +94,7 @@ class RegistrationController extends GetxController {
         password: passwordController.value.text);
 
     if (!response.success) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
           title: "Sign Up Failed", messages: response.message);
       return;
     }
@@ -121,7 +122,7 @@ class RegistrationController extends GetxController {
     }
 
     if (errorMessages.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
           title: "Sign Up Failed", messages: errorMessages);
       return;
     }
@@ -133,7 +134,7 @@ class RegistrationController extends GetxController {
     );
 
     if (!response.success) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
           title: "Sign Up Failed", messages: response.message);
       return;
     }

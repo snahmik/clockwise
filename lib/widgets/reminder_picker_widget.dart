@@ -1,4 +1,4 @@
-import 'package:computing_project/widgets/error_snackbar_widget.dart';
+import 'package:computing_project/utils/snackbar_handler.dart';
 import 'package:computing_project/widgets/slider_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -65,7 +65,9 @@ class _ReminderPickerWidgetState extends State<ReminderPickerWidget> {
         return;
       },
       child: Container(
-        padding: const EdgeInsets.all(20),
+        height: isReminderSet ? null : 50,
+        padding: EdgeInsets.symmetric(
+            horizontal: 20, vertical: isReminderSet ? 20 : 0),
         decoration: BoxDecoration(
             color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(10),
@@ -74,66 +76,68 @@ class _ReminderPickerWidgetState extends State<ReminderPickerWidget> {
                     color: colorScheme.primary,
                     strokeAlign: BorderSide.strokeAlignCenter)
                 : null),
-        child:
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          if (isReminderSet) ...[
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                        color: colorScheme.onPrimaryContainer,
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal),
-                    children: [
-                      const TextSpan(
-                        text: "Reminder starts on: ",
+        child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              if (isReminderSet) ...[
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    RichText(
+                      text: TextSpan(
+                        style: TextStyle(
+                            color: colorScheme.onPrimaryContainer,
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal),
+                        children: [
+                          const TextSpan(
+                            text: "Reminder starts on: ",
+                          ),
+                          TextSpan(
+                            text: DateFormat('dd/MM/yyyy')
+                                .format(selectedReminderDate!),
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ],
                       ),
-                      TextSpan(
-                        text: DateFormat('dd/MM/yyyy')
-                            .format(selectedReminderDate!),
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 5),
+                    RichText(
+                      text: TextSpan(
+                        style: TextStyle(
+                            color: colorScheme.onPrimaryContainer,
+                            fontSize: 14,
+                            fontWeight: FontWeight.normal),
+                        children: [
+                          const TextSpan(
+                            text: "Reminder sent every: ",
+                          ),
+                          TextSpan(
+                            text:
+                                "${selectedReminderFrequency.toString()} ${selectedReminderFrequency == 1 ? "Day" : "Days"}",
+                            style: const TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 5),
-                RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                        color: colorScheme.onPrimaryContainer,
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal),
-                    children: [
-                      const TextSpan(
-                        text: "Reminder sent every: ",
-                      ),
-                      TextSpan(
-                        text:
-                            "${selectedReminderFrequency.toString()} ${selectedReminderFrequency == 1 ? "Day" : "Days"}",
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ],
-                  ),
-                ),
+                Icon(Icons.edit, color: colorScheme.onPrimaryContainer)
               ],
-            ),
-            Icon(Icons.edit, color: colorScheme.onPrimaryContainer)
-          ],
-          if (!isReminderSet) ...[
-            Text(
-              widget.helpText,
-              style: TextStyle(
-                  color: colorScheme.onPrimaryContainer,
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold),
-            ),
-            Icon(Icons.alarm, color: colorScheme.onPrimaryContainer)
-          ]
-        ]),
+              if (!isReminderSet) ...[
+                Text(
+                  widget.helpText,
+                  style: TextStyle(
+                      color: colorScheme.onPrimaryContainer,
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold),
+                ),
+                Icon(Icons.alarm, color: colorScheme.onPrimaryContainer)
+              ]
+            ]),
       ),
     );
   }
@@ -259,7 +263,7 @@ class _ReminderPickerWidgetState extends State<ReminderPickerWidget> {
                     switch (stepCount) {
                       case 0:
                         if (selectedReminderDate == null) {
-                          ErrorSnackbarWidget.showSnackbar(
+                          SnackbarHandler.showErrorSnackbar(
                               title: "Error", messages: ["Date is required"]);
                           return;
                         }
@@ -270,7 +274,7 @@ class _ReminderPickerWidgetState extends State<ReminderPickerWidget> {
                         break;
                       case 1:
                         if (int.tryParse(reminderController.text) == null) {
-                          ErrorSnackbarWidget.showSnackbar(
+                          SnackbarHandler.showErrorSnackbar(
                               title: "Error",
                               messages: [
                                 "Reminder frequency must be a number"
@@ -284,7 +288,7 @@ class _ReminderPickerWidgetState extends State<ReminderPickerWidget> {
 
                         if (int.parse(reminderController.text) < 1 ||
                             int.parse(reminderController.text) > 99) {
-                          ErrorSnackbarWidget.showSnackbar(
+                          SnackbarHandler.showErrorSnackbar(
                               title: "Error",
                               messages: [
                                 "Reminder frequency must be between 1 and 99"
@@ -433,7 +437,7 @@ class _ReminderPickerWidgetState extends State<ReminderPickerWidget> {
                           borderSide: BorderSide(
                               width: 1, color: colorScheme.onPrimaryContainer)),
                     ),
-                    onSubmitted: (value) {
+                    onChanged: (value) {
                       onReminderFrequencyChanged(
                           setReminderFrequencyPickerState, int.parse(value));
                     },

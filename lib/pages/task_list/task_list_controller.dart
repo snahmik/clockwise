@@ -2,7 +2,8 @@ import 'package:computing_project/api/sub_task_api.dart';
 import 'package:computing_project/model/api_response.dart';
 import 'package:computing_project/model/subtask.dart';
 import 'package:computing_project/utils/api_response_handler.dart';
-import 'package:computing_project/widgets/error_snackbar_widget.dart';
+import 'package:computing_project/utils/notifications_handler.dart';
+import 'package:computing_project/utils/snackbar_handler.dart';
 import 'package:get/get.dart';
 import 'package:flutter/material.dart';
 import 'package:computing_project/api/category_api.dart';
@@ -131,7 +132,7 @@ class TaskListController extends GetxController {
     }
 
     if (errors.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(title: "Error", messages: errors);
+      SnackbarHandler.showErrorSnackbar(title: "Error", messages: errors);
       return;
     }
 
@@ -159,7 +160,7 @@ class TaskListController extends GetxController {
     }
 
     if (errors.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(title: "Error", messages: errors);
+      SnackbarHandler.showErrorSnackbar(title: "Error", messages: errors);
       return;
     }
 
@@ -172,7 +173,6 @@ class TaskListController extends GetxController {
         errorTitle: "Failed to Add Category")) return;
 
     onReload(remainExpandedAccordions: true);
-    Get.back();
   }
 
   Future<bool> deleteCategory(Category category) async {
@@ -219,6 +219,7 @@ class TaskListController extends GetxController {
     }
 
     currentTaskShownInModal.value.taskName = taskNameController.value.text;
+    currentTaskShownInModal.refresh();
     Get.back();
   }
 
@@ -272,6 +273,7 @@ class TaskListController extends GetxController {
     }
 
     currentTaskShownInModal.value.difficulty = selectedTaskDifficulty.value;
+    currentTaskShownInModal.refresh();
     Get.back();
   }
 
@@ -291,6 +293,7 @@ class TaskListController extends GetxController {
     }
 
     currentTaskShownInModal.value.priority = selectedTaskPriority.value;
+    currentTaskShownInModal.refresh();
     Get.back();
   }
 
@@ -305,11 +308,21 @@ class TaskListController extends GetxController {
       return;
     }
 
+    if (dueDate == null) {
+      editTaskReminderDateAndFrequency(task, null, null, 0);
+    }
+
     currentTaskShownInModal.value.dueDate = dueDate;
+    currentTaskShownInModal.refresh();
   }
 
-  Future<void> editTaskReminderDateAndFrequency(Task task, DateTime? reminderStartDate, int reminderFrequency) async {
-    final response = await TaskApi.editTask(taskId: task.taskId, fieldsToUpdate: {
+  Future<void> editTaskReminderDateAndFrequency(
+      Task task,
+      DateTime? reminderStartDate,
+      DateTime? taskDueDate,
+      int reminderFrequency) async {
+    final response =
+        await TaskApi.editTask(taskId: task.taskId, fieldsToUpdate: {
       "cw_task_reminder_start_date": reminderStartDate?.toIso8601String(),
       "cw_task_reminder_frequency": reminderFrequency,
     });
@@ -319,10 +332,22 @@ class TaskListController extends GetxController {
       return;
     }
 
+    if (reminderStartDate != null &&
+        currentTaskShownInModal.value.dueDate != null) {
+      NotificationsHandler.instance.scheduleRepeatingNotification(
+          1,
+          "Hello",
+          "This is a test notification",
+          reminderStartDate,
+          Duration(days: reminderFrequency),
+          currentTaskShownInModal.value.dueDate!);
+    }
+
     currentTaskShownInModal.value.reminderStartDate = reminderStartDate;
     currentTaskShownInModal.value.reminderFrequency = reminderFrequency;
     currentTaskShownInModal.refresh();
   }
+
   //Subtask
   Future<void> addSubtask(Task task) async {
     List<String> errors = [];
@@ -332,7 +357,8 @@ class TaskListController extends GetxController {
     }
 
     if (errors.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(title: "Failed to Add Subtask", messages: errors);
+      SnackbarHandler.showErrorSnackbar(
+          title: "Failed to Add Subtask", messages: errors);
       return;
     }
 
@@ -345,6 +371,7 @@ class TaskListController extends GetxController {
     }
 
     currentTaskShownInModal.value.subtasks.add(response.data!);
+    currentTaskShownInModal.refresh();
     Get.back();
   }
 
@@ -356,7 +383,8 @@ class TaskListController extends GetxController {
     }
 
     if (errors.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(title: "Failed to Edit Subtask Name", messages: errors);
+      SnackbarHandler.showErrorSnackbar(
+          title: "Failed to Edit Subtask Name", messages: errors);
       return;
     }
 
@@ -375,6 +403,7 @@ class TaskListController extends GetxController {
     }
 
     currentSubtaskInShownTask.subtaskName = subtaskNameController.value.text;
+    currentTaskShownInModal.refresh();
     Get.back();
   }
 

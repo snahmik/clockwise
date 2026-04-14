@@ -14,6 +14,7 @@ class AppRoutes {
     GetPage(
       name: AppRoutes.home,
       page: () => HomePage(colorScheme: Get.theme.colorScheme),
+      binding: AppBindings()
     ),
     GetPage(
         name: AppRoutes.addTask,
@@ -35,7 +36,7 @@ class AppRoutes {
         name: AppRoutes.registration,
         page: () => RegistrationPage(colorScheme: Get.theme.colorScheme),
         binding: AppBindings()),
-    GetPage(name: AppRoutes.splash, page: () => SplashPage())
+    GetPage(name: AppRoutes.splash, page: () => SplashPage()),
   ];
 
   static const String home = '/pages/home_page.dart';

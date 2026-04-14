@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import '../../navigation/app_routes.dart';
 import '../../model/category.dart';
-import '../../widgets/error_snackbar_widget.dart';
+import '../../utils/snackbar_handler.dart';
 
 class AddTaskController extends GetxController {
   HomeController homeController = Get.find();
@@ -50,7 +50,7 @@ class AddTaskController extends GetxController {
         return;
       }
 
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
           title: "Error", messages: response.message);
       return;
     }
@@ -74,7 +74,7 @@ class AddTaskController extends GetxController {
     }
 
     if (errorMessages.isNotEmpty) {
-      ErrorSnackbarWidget.showSnackbar(
+      SnackbarHandler.showErrorSnackbar(
           title: "Failed to Add Task", messages: errorMessages);
       return;
     }

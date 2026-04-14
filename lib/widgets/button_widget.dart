@@ -6,7 +6,7 @@ enum ButtonType {
   tertiary,
 }
 
-class ButtonWidget extends StatefulWidget {
+class ButtonWidget extends StatelessWidget {
   final ColorScheme colorScheme;
   final double width;
   final double height;
@@ -24,22 +24,17 @@ class ButtonWidget extends StatefulWidget {
   });
 
   @override
-  State<ButtonWidget> createState() => _ButtonWidgetState();
-}
-
-class _ButtonWidgetState extends State<ButtonWidget> {
-  @override
   Widget build(BuildContext context) {
     return ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: widget.buttonType == ButtonType.primary ? widget.colorScheme.primary : widget.buttonType == ButtonType.secondary ? widget.colorScheme.secondary : widget.colorScheme.tertiary,
-          foregroundColor: widget.buttonType == ButtonType.primary ? widget.colorScheme.onPrimary : widget.buttonType == ButtonType.secondary ? widget.colorScheme.onSecondary : widget.colorScheme.onTertiary,
-          fixedSize: Size(widget.width, widget.height),
+          backgroundColor: buttonType == ButtonType.primary ? colorScheme.primary : buttonType == ButtonType.secondary ? colorScheme.secondary : colorScheme.tertiary,
+          foregroundColor: buttonType == ButtonType.primary ? colorScheme.onPrimary : buttonType == ButtonType.secondary ? colorScheme.onSecondary : colorScheme.onTertiary,
+          fixedSize: Size(width, height),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        onPressed: widget.onPressed,
-        child: widget.child);
+        onPressed: onPressed,
+        child: child);
   }
 }

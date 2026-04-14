@@ -121,6 +121,7 @@ class AuthenticationApi {
           message: ["User logged in successfully"],
           data: signInResponse.user!.toJson(),
         );
+
         return ApiResponse.fromJson(jsonDecode(jsonResponse));
       }
 
@@ -212,4 +213,6 @@ class AuthenticationApi {
     }
     return true;
   }
+
+  static Future deleteUserAccount() async {}
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class TextFieldWidget extends StatefulWidget {
+class TextFieldWidget extends StatelessWidget {
   final ColorScheme colorScheme;
   final String hintText;
   final double? width;
@@ -23,47 +23,37 @@ class TextFieldWidget extends StatefulWidget {
       this.width});
 
   @override
-  State<TextFieldWidget> createState() => _TextFieldState();
-}
-
-class _TextFieldState extends State<TextFieldWidget> {
-  @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return TextField(
-      focusNode: widget.focusNode,
-      cursorColor: widget.colorScheme.onPrimaryContainer,
+      focusNode: focusNode,
+      cursorColor: colorScheme.onPrimaryContainer,
       style:
-          TextStyle(color: widget.colorScheme.onPrimaryContainer, fontSize: 16),
+          TextStyle(color: colorScheme.onPrimaryContainer, fontSize: 16),
       decoration: InputDecoration(
         filled: true,
-        fillColor: widget.colorScheme.primaryContainer,
+        fillColor: colorScheme.primaryContainer,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        labelText: widget.hintText,
+        labelText: hintText,
         alignLabelWithHint: true,
         labelStyle: TextStyle(
-            color: widget.colorScheme.onPrimaryContainer,
+            color: colorScheme.onPrimaryContainer,
             fontWeight: FontWeight.bold,
             fontSize: 16),
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide(
-                width: 1, color: widget.colorScheme.onPrimaryContainer)),
+                width: 1, color: colorScheme.onPrimaryContainer)),
         border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(10),
             borderSide: BorderSide.none),
       ),
-      obscureText: widget.isTextHidden,
-      controller: widget.textController,
-      minLines: widget.minLines,
-      maxLines: widget.maxLines,
+      obscureText: isTextHidden,
+      controller: textController,
+      minLines: minLines,
+      maxLines: maxLines,
       onChanged: (value) {
-        widget.onChanged?.call(value);
+        onChanged?.call(value);
       },
     );
   }

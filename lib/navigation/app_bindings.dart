@@ -13,7 +13,6 @@ class AppBindings extends Bindings {
     Get.lazyPut(() => SettingsController());
     Get.lazyPut(() => AddTaskController());
     Get.lazyPut(() => TaskListController());
-    // Make HomeController permanent so it persists across pages
-    Get.put(HomeController(), permanent: true);
+    Get.lazyPut(() => HomeController());
   }
 }

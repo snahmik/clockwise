@@ -1,22 +1,26 @@
-import 'package:computing_project/widgets/error_snackbar_widget.dart';
+import 'package:computing_project/utils/snackbar_handler.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:date_picker_plus/date_picker_plus.dart';
 import 'package:get/get.dart';
 
 class DateTimePickerWidget extends StatefulWidget {
-  final String helpText;
+  final String labelText;
+  final String leadingText;
   final Function(DateTime?) onDateTimeSelected;
   final DateTime? minDate;
   final DateTime? maxDate;
   final DateTime? selectedDate;
+  final bool isOnlyDate;
   const DateTimePickerWidget({
     super.key,
     required this.onDateTimeSelected,
-    this.helpText = "Select Date",
+    this.labelText = "Select Date",
+    this.leadingText = "Selected Date: ",
     this.selectedDate,
     this.minDate,
     this.maxDate,
+    this.isOnlyDate = false,
   });
 
   @override
@@ -45,6 +49,26 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
     }
   }
 
+  void reload() {
+    if (selectedDateTime != null) {
+      int hoursIn24Format = selectedDateTime!.hour;
+      int hoursIn12Format;
+
+      if (hoursIn24Format == 0) {
+        hoursIn12Format = 12;
+      } else if (hoursIn24Format <= 12) {
+        hoursIn12Format = hoursIn24Format;
+      } else {
+        hoursIn12Format = hoursIn24Format - 12;
+      }
+
+      selectedHourIndex = hours.indexOf(hoursIn12Format);
+      selectedMinuteIndex = minutes.indexOf(selectedDateTime!.minute);
+      selectedPeriodIndex =
+          periods.indexOf(hoursIn24Format >= 12 ? 'PM' : 'AM');
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
@@ -64,43 +88,49 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
             color: colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(10),
             border: isDateTimeSelected
-                ? Border.all(color: colorScheme.primary, strokeAlign: BorderSide.strokeAlignCenter)
+                ? Border.all(
+                    color: colorScheme.primary,
+                    strokeAlign: BorderSide.strokeAlignCenter)
                 : null),
         child:
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           if (isDateTimeSelected) ...[
             RichText(
-                  text: TextSpan(
-                    style: TextStyle(
-                        color: colorScheme.onPrimaryContainer,
-                        fontSize: 14,
-                        fontWeight: FontWeight.normal),
-                    children: [
-                      const TextSpan(
-                        text: "Task dues on: ",
-                      ),
-                      TextSpan(
-                        text: DateFormat('dd/MM/yyyy hh:mm a')
-                            .format(selectedDateTime!),
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                    ],
+              text: TextSpan(
+                style: TextStyle(
+                    color: colorScheme.onPrimaryContainer,
+                    fontSize: 14,
+                    fontWeight: FontWeight.normal),
+                children: [
+                  TextSpan(
+                    text: widget.leadingText,
                   ),
-                ),
+                  TextSpan(
+                    text: widget.isOnlyDate
+                        ? DateFormat('dd/MM/yyyy').format(selectedDateTime!)
+                        : DateFormat('dd/MM/yyyy hh:mm a')
+                            .format(selectedDateTime!),
+                    style: const TextStyle(
+                        fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+            ),
             Icon(Icons.edit, color: colorScheme.onPrimaryContainer)
-
           ],
           if (!isDateTimeSelected) ...[
-          Text(
-            isDateTimeSelected
-                ? DateFormat('dd/MM/yyyy hh:mm a').format(selectedDateTime!)
-                : widget.helpText,
-            style: TextStyle(
-                color: colorScheme.onPrimaryContainer,
-                fontSize: 16,
-                fontWeight: FontWeight.bold),
-          ),
+            Text(
+              isDateTimeSelected
+                  ? widget.isOnlyDate
+                      ? DateFormat('dd/MM/yyyy').format(selectedDateTime!)
+                      : DateFormat('dd/MM/yyyy hh:mm a')
+                          .format(selectedDateTime!)
+                  : widget.labelText,
+              style: TextStyle(
+                  color: colorScheme.onPrimaryContainer,
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold),
+            ),
             Icon(Icons.calendar_month, color: colorScheme.onPrimaryContainer)
           ],
         ]),
@@ -134,7 +164,7 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
                           color: colorScheme.onSurface),
                     ),
                     Row(
-                      mainAxisAlignment: MainAxisAlignment.end, 
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         IconButton(
                             onPressed: () {
@@ -229,15 +259,30 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
                     switch (stepCount) {
                       case 0:
                         if (selectedDateTime == null) {
-                          ErrorSnackbarWidget.showSnackbar(
+                          SnackbarHandler.showErrorSnackbar(
                               title: "Error", messages: ["Date is required"]);
                           return;
                         }
 
                         onDateSelected(selectedDateTime!, setDialogState);
+                        if (widget.isOnlyDate) {
+                          isDateTimeSelected = true;
+                          widget.onDateTimeSelected(selectedDateTime);
+                          Get.back();
+                          return;
+                        }
+
                         stepCount = 1;
                         break;
                       case 1:
+                        if (selectedDateTime!.isBefore(DateTime.now())) {
+                          SnackbarHandler.showErrorSnackbar(
+                              title: "Error",
+                              messages: [
+                                "Selected date or time cannot be in the past"
+                              ]);
+                          return;
+                        }
                         setState(() {
                           isDateTimeSelected = true;
                           widget.onDateTimeSelected(selectedDateTime);
@@ -256,10 +301,8 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
     )).then((value) {
       setState(() {
         stepCount = 0;
-        selectedHourIndex = 0;
-        selectedMinuteIndex = 0;
-        selectedPeriodIndex = 0;
       });
+      reload();
     });
   }
 
@@ -316,6 +359,7 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
   }
 
   Widget buildTimePicker(Function setDialogState) {
+    reload();
     FixedExtentScrollController hourController =
         FixedExtentScrollController(initialItem: selectedHourIndex);
     FixedExtentScrollController minuteController =
@@ -348,6 +392,7 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
                           onSelectedItemChanged: (index) {
                             setTimePickerState(() {
                               selectedHourIndex = index;
+                              print(selectedHourIndex);
                               onTimeChanged(setDialogState);
                             });
                           },
@@ -493,6 +538,7 @@ class _DateTimePickerWidgetState extends State<DateTimePickerWidget> {
     } else if (selectedPeriod == 'AM' && selectedHour == 12) {
       selectedHour = 0;
     }
+
     setDialogState(() {
       selectedDateTime = selectedDateTime!
           .copyWith(hour: selectedHour, minute: minutes[selectedMinuteIndex]);

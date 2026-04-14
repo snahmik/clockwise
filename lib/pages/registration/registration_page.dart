@@ -58,10 +58,10 @@ class RegistrationPage extends GetView<RegistrationController> {
                     // floating: true,
                     // expandedHeight: constraints.maxHeight * 0.2,
                     flexibleSpace: const Center(
-                        child: Text(
-                      "Clockwise App",
-                      style: TextStyle(color: Colors.black),
-                    )),
+                      child: Text("Clockwise",
+                          style: TextStyle(
+                              fontSize: 40, fontWeight: FontWeight.bold)),
+                    ),
                   ),
                   SliverFillRemaining(
                     hasScrollBody: false,
@@ -123,21 +123,21 @@ class RegistrationPage extends GetView<RegistrationController> {
                     controller.onSwitchRegistrationMethod();
                   })
           ])),
-      if (additionalText.isNotEmpty) ...[
-        const SizedBox(
-          height: 10,
-        ),
-        RichText(
-            text: TextSpan(
-                text: additionalText,
-                style: const TextStyle(
-                    color: Colors.blueAccent,
-                    decoration: TextDecoration.underline),
-                recognizer: TapGestureRecognizer()
-                  ..onTap = () {
-                    debugPrint("Bro forgot password");
-                  }))
-      ]
+      // if (additionalText.isNotEmpty) ...[
+      //   const SizedBox(
+      //     height: 10,
+      //   ),
+      //   RichText(
+      //       text: TextSpan(
+      //           text: additionalText,
+      //           style: const TextStyle(
+      //               color: Colors.blueAccent,
+      //               decoration: TextDecoration.underline),
+      //           recognizer: TapGestureRecognizer()
+      //             ..onTap = () {
+      //               debugPrint("Bro forgot password");
+      //             }))
+      // ]  
     ];
   }
 
@@ -157,10 +157,10 @@ class RegistrationPage extends GetView<RegistrationController> {
       const SizedBox(height: 40),
       ButtonWidget(
           colorScheme: colorScheme,
-          child: Text("Login"),
           onPressed: controller.onLogin,
           width: Get.width * 0.4,
-          height: 50),
+          height: 50,
+          child: const Text("Login")),
       const SizedBox(height: 20),
       ...buildFormFooterTexts(controller,
           questionText: "Don't have an account? ",
@@ -223,13 +223,16 @@ class RegistrationPage extends GetView<RegistrationController> {
           dropdownItems: genderDropdownValues,
           onChanged: controller.onSelectGender),
       const SizedBox(height: 20),
-      // DateTimePickerWidget(
-      //     onDateOrTimeSelected: (date) {
-      //       controller.onDateSelected(date);
-      //     },
-      //     maxDate: DateTime.now(),
-      //     minDate: DateTime.now().subtract(const Duration(days: 365 * 100)),
-      //     helpText: "Select Birthdate"),
+      DateTimePickerWidget(
+        onDateTimeSelected: (date) {
+          controller.onDateSelected(date);
+        },
+        maxDate: DateTime.now(),
+        minDate: DateTime.now().subtract(const Duration(days: 365 * 100)),
+        labelText: "Select Birthdate",
+        leadingText: "Selected Birthdate: ",
+        isOnlyDate: true,
+      ),
       const SizedBox(height: 40),
       ButtonWidget(
           colorScheme: colorScheme,
